@@ -15,9 +15,15 @@ Create: Molten Vents + expands Create: Molten Vents with water and superheated d
 - **Recipe viewers.** See vent inputs, outputs, and processing recipes in JEI or EMI. Jade can display vent information in-world.
 - **Optional integrations.** Use Create Quality of Life’s superheated lava recipe when available, or find deposits through supported exploration tools and map integrations.
 
+## Language Support
+
+`de_de`, `en_us`, `es_es`, `es_mx`, `fr_fr`, `id_id`, `it_it`, `ja_jp`, `ko_kr`, `pl_pl`, `pt_br`, `pt_pt`, `ru_ru`, `tr_tr`, `uk_ua`, `vi_vn`, `zh_cn`, `zh_tw`
+
+Other locales fall back to English.
+
 ## Downloads
 
-[Modrinth](https://modrinth.com/mod/create-molten-vents-plus) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-molten-vents-plus)
+[Modrinth](https://modrinth.com/mod/create-molten-vents-plus) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-molten-vents-plus) · [GitHub Releases](https://github.com/IWasCool/molten-vents-plus/releases)
 
 ## License
 
