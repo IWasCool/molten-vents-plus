@@ -58,3 +58,8 @@ __pycache__/
 # Detailed editing guides remain local alongside other development documentation.
 /RESOURCE_PACKS.md
 /TRANSLATIONS.md
+
+# Local validation and loose release artifacts
+/src/gameTest/
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
