@@ -9,7 +9,12 @@
   "results": [
     {
       "id": "minecraft:coal",
-      "count": 32
+      "count": 6
+    },
+    {
+      "id": "minecraft:coal",
+      "count": 3,
+      "chance": 0.5
     }
   ]
 }

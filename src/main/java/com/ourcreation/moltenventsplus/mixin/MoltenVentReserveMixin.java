@@ -40,6 +40,17 @@ abstract class MoltenVentReserveMixin extends BlockEntity implements MoltenVentR
     }
 
     @Override
+    public boolean moltenVentsPlus$consumeUse() {
+        int remaining = moltenVentsPlus$remainingUses();
+        if (remaining == 0) return false;
+        if (remaining > 0) {
+            moltenVentsPlus$remaining = remaining - 1;
+            setChanged();
+        }
+        return true;
+    }
+
+    @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         moltenVentsPlus$remaining = tag.contains("MvpMoltenRemaining", Tag.TAG_INT)
@@ -93,10 +104,7 @@ abstract class MoltenVentReserveMixin extends BlockEntity implements MoltenVentR
         if (reserve.moltenVentsPlus$remaining == 0 || !level.hasChunkAt(pos)
                 || level.getBlockEntity(pos) != null || VentSettings.isVent(level.getBlockState(pos))) return false;
         boolean changed = original.call(level, pos, output, flags);
-        if (changed && reserve.moltenVentsPlus$remaining > 0) {
-            reserve.moltenVentsPlus$remaining--;
-            reserve.setChanged();
-        }
+        if (changed) reserve.moltenVentsPlus$consumeUse();
         return changed;
     }
 }

@@ -9,10 +9,10 @@ import net.minecraft.world.level.block.Block;
 public enum OreStone implements StringRepresentable {
     ASURINE("asurine", "create:zinc_nugget"),
     VERIDIUM("veridium", "create:copper_nugget"),
-    CRIMSITE("crimsite", "minecraft:iron_nugget"),
+    CRIMSITE("crimsite", "minecraft:redstone"),
     OCHRUM("ochrum", "minecraft:gold_nugget"),
-    SCORCHIA("scorchia", "minecraft:coal", 0.16F),
-    SCORIA("scoria", "minecraft:quartz", 0.16F);
+    SCORCHIA("scorchia", "minecraft:coal"),
+    SCORIA("scoria", "minecraft:quartz");
 
     public final String id;
     public final ResourceLocation millingOutput;

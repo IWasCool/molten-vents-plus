@@ -1,6 +1,7 @@
 package com.ourcreation.moltenventsplus;
 
 import com.ourcreation.moltenventsplus.scanner.ScannerTarget.Tier;
+import com.ourcreation.moltenventsplus.worldgen.VentBiomeDistribution;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class VentConfig {
@@ -15,6 +16,7 @@ public final class VentConfig {
     public static final ModConfigSpec.BooleanValue WATER_WORLDGEN;
     public static final ModConfigSpec.BooleanValue MEGA_WORLDGEN;
     public static final ModConfigSpec.BooleanValue ENABLE_OIL_VENTS;
+    public static final VentBiomeDistribution BIOME_DISTRIBUTION;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -43,6 +45,7 @@ public final class VentConfig {
                         "Restart Minecraft or the dedicated server after changing this option.")
                 .worldRestart()
                 .define("enableOilVents", false);
+        BIOME_DISTRIBUTION = new VentBiomeDistribution(builder);
         SPEC = builder.build();
 
         var client = new ModConfigSpec.Builder();

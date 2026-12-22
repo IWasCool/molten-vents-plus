@@ -74,14 +74,14 @@ public final class VentBlockEntity extends BlockEntity {
             if (level.getBlockEntity(core) instanceof VentBlockEntity entity
                     && entity.getBlockState().getBlock() instanceof VentBlock vent
                     && vent.active && vent.tier == VentTier.WATER) {
-                return entity.convertWater(level, vent, output);
+                return entity.convertWater(level, output);
             }
             return 0;
         }
         return convert(level, core, tier, output, Integer.MAX_VALUE);
     }
 
-    private int convertWater(ServerLevel server, VentBlock vent, Block output) {
+    private int convertWater(ServerLevel server, Block output) {
         if (waterRemaining < 0) {
             // Legacy active vents receive their initial reserve on first use.
             // Saving it also preserves the reserve when Create moves the core.
@@ -89,16 +89,27 @@ public final class VentBlockEntity extends BlockEntity {
             setChanged();
         }
         int converted = convert(server, worldPosition, VentTier.WATER, output, waterRemaining);
-        if (converted > 0) {
-            waterRemaining -= converted;
+        spendWaterUses(server, output, converted);
+        return converted;
+    }
+
+    public boolean consumeWaterUse(ServerLevel server, Block output) {
+        if (remainingWaterUses() <= 0) return false;
+        if (waterRemaining < 0) waterRemaining = remainingWaterUses();
+        spendWaterUses(server, output, 1);
+        return true;
+    }
+
+    private void spendWaterUses(ServerLevel server, Block output, int count) {
+        if (count > 0) {
+            waterRemaining -= count;
             setChanged();
         }
         if (waterRemaining == 0) {
             // A dormant core could be reactivated by another explosion. Spent
             // cores instead become ordinary mineable impure stone permanently.
-            server.setBlock(worldPosition, vent.stone.output(VentTier.WATER).defaultBlockState(), Block.UPDATE_ALL);
+            server.setBlock(worldPosition, output.defaultBlockState(), Block.UPDATE_ALL);
         }
-        return converted;
     }
 
     private static int convert(ServerLevel level, BlockPos core, VentTier tier, Block output, int limit) {

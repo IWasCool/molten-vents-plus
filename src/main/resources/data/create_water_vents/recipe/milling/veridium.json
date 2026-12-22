@@ -1,0 +1,15 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "create:veridium"
+    }
+  ],
+  "processing_time": 250,
+  "results": [
+    {
+      "id": "create:copper_nugget",
+      "count": 1
+    }
+  ]
+}

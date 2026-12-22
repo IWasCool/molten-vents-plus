@@ -1,0 +1,20 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create:asurine"
+    }
+  ],
+  "processing_time": 500,
+  "results": [
+    {
+      "id": "create:crushed_raw_zinc",
+      "count": 1
+    },
+    {
+      "id": "create:zinc_nugget",
+      "count": 1,
+      "chance": 0.5
+    }
+  ]
+}

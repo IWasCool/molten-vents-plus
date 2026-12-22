@@ -29,7 +29,7 @@ public final class VentFeature extends Feature<VentConfiguration> {
         var origin = context.origin().below();
         if (!terrain(level, origin) || origin.getY() < level.getMinBuildHeight()+8) return false;
         if (tier == VentTier.SUPERHEATED && !level.getFluidState(origin.above()).isEmpty()) return false;
-        OreStone stone = OreStone.values()[random.nextInt(OreStone.values().length)];
+        OreStone stone = VentConfig.BIOME_DISTRIBUTION.choose(level.getBiome(origin.above()), random);
         int radius = tier == VentTier.WATER ? 2 : MoltenVentDeposit.SUPERHEATED_RADIUS;
         int depth = tier == VentTier.WATER ? WaterVentDeposit.MIN_DEPTH + random.nextInt(7) : 12+random.nextInt(5);
         boolean underwater = !level.getFluidState(origin.above()).isEmpty();

@@ -1,9 +1,11 @@
 package com.ourcreation.moltenventsplus.worldgen;
 
-import com.ourcreation.moltenventsplus.vent.OreStone;
+import com.ourcreation.moltenventsplus.VentConfig;
 import com.ourcreation.moltenventsplus.vent.VentTier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -16,7 +18,18 @@ public final class VentPlacement {
         var random = new WorldgenRandom(new LegacyRandomSource(0));
         random.setLargeFeatureWithSalt(context.seed(), context.chunkPos().x, context.chunkPos().z,
                 0x4D565000 + tier.ordinal());
-        return material.equals(OreStone.values()[random.nextInt(OreStone.values().length)].id);
+        if (!VentConfig.BIOME_DISTRIBUTION.enabled()) {
+            return material.equals(VentBiomeDistribution.uniform(random).id);
+        }
+
+        // All materials and both shoreline variants must sample the same candidate column.
+        int x = context.chunkPos().getMiddleBlockX();
+        int z = context.chunkPos().getMiddleBlockZ();
+        int y = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
+                context.heightAccessor(), context.randomState());
+        var biome = context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
+                QuartPos.fromBlock(z), context.randomState().sampler());
+        return material.equals(VentBiomeDistribution.selectMaterial(biome, random));
     }
 
     /** One shared roll per region candidate: 95% single, 4.9% pair, 0.1% triple. */

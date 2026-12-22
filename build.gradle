@@ -49,6 +49,7 @@ tasks.named('processResources') {
         new File(destinationDir, 'data/c/tags/item/nuggets').mkdirs()
         new File(destinationDir, 'data/create_water_vents/recipe/crafting').mkdirs()
         new File(destinationDir, 'data/create_water_vents/tags/worldgen/biome/has_structure').mkdirs()
+        new File(destinationDir, 'data/create_new_world_core/recipe/milling').mkdirs()
     }
 }
 

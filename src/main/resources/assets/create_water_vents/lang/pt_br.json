@@ -134,14 +134,6 @@
   "create_water_vents.vent.uses_pending": "Usos restantes: ...",
   "config.jade.plugin_create_water_vents": "Molten Vents Plus",
   "config.jade.plugin_create_water_vents.vent_uses": "Usos das fontes",
-  "create_water_vents.ponder.water_vent_activation_variant.header": "Água Vazadouro (2)",
-  "create_water_vents.ponder.water_vent_activation_variant.text_1": "Encontre o núcleo exposto no centro da fonte de magma.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_2": "Libere espaço ao redor do núcleo. Mantenha-o intacto.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_3": "Ative o núcleo com uma explosão.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_4": "Coloque uma fonte de água ao lado do núcleo ativo.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_5": "Minere a rocha e coloque outra fonte de água.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_6": "Moa a pedra impura para uma pequena chance de obter recursos.",
-  "create_water_vents.ponder.water_vent_activation_variant.text_7": "As fontes de água têm uma reserva limitada. Quando ela acaba, o núcleo vira rocha impura.",
   "block.create_water_vents.desalted_oil_vent": "Respiradouro de petróleo dessalgado",
   "block.create_water_vents.petroleum_vent": "Respiradouro de petróleo"
 }

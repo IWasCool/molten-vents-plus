@@ -8,9 +8,14 @@
   "processing_time": 250,
   "results": [
     {
-      "id": "minecraft:iron_nugget",
+      "id": "minecraft:redstone",
       "count": 1,
       "chance": 0.24
+    },
+    {
+      "id": "minecraft:iron_nugget",
+      "count": 1,
+      "chance": 0.06
     }
   ]
 }

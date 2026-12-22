@@ -16,12 +16,14 @@ Create: Molten Vents + expands Create: Molten Vents with water and superheated d
 - **Recipe viewers.** See vent inputs, outputs, and processing recipes in JEI or EMI. Jade can display vent information in-world.
 - **Optional integrations.** Use Create Quality of Life’s superheated lava recipe when available, or find deposits through supported exploration tools and map integrations.
 
-## v1.1.0 Update Log
+## v1.1.1 Update Log
 
-- Replaced the Vent Surveyors with one dedicated Vent Scanner and redesigned its model and interface.
-- Extended scanner range to 5,000 blocks.
-- Added optional Create: Petrochem integration and two oil vents, Desalted Oil and Petroleum. Oil vents are off by default.
-- Updated Water and Superheated Vent textures and scanner translations across all 18 supported languages.
+- Nerfed Superheated Vent crushing yields to about 7 ingots, coal, or quartz per pure stone on average.
+- Crimsite now drops redstone dust instead of iron.
+- Increased netherite scrap drops for pure ore stones.
+- Added configurable biome weights for vent materials.
+- Adjusted Water Vent activation Ponders.
+- Vents can now use the create v6.0 instant processing system.
 
 ## Language Support
 

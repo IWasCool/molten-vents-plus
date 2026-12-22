@@ -3,6 +3,7 @@ package com.ourcreation.moltenventsplus.client.ponder;
 import com.ourcreation.moltenventsplus.vent.*;
 
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.press.PressingBehaviour;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -33,17 +34,13 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public final class VentScenes {
+    private static final int WHEEL_SPEED = 8;
+
     private VentScenes() {}
 
     public static void activation(SceneBuilder builder, SceneBuildingUtil util, VentTier tier, String stone) {
-        activation(builder, util, tier, stone, false);
-    }
-
-    public static void activation(SceneBuilder builder, SceneBuildingUtil util, VentTier tier, String stone,
-                                  boolean alternateWater) {
         var scene = new CreateSceneBuilder(builder);
-        scene.title(tier.id + "_vent_activation" + (alternateWater ? "_variant" : ""),
-                "Using a " + tier.id + " vent" + (alternateWater ? " (2)" : ""));
+        scene.title(tier.id + "_vent_activation", "Using a " + tier.id + " vent");
         int center = tier == VentTier.SUPERHEATED ? 6 : 5;
         frame(scene, tier == VentTier.SUPERHEATED ? 13 : 11, 5.5F, -55, 145, 0.62F);
         BlockPos core = util.grid().at(center, 1, center);
@@ -261,25 +258,13 @@ public final class VentScenes {
         scene.world().showSection(util.select().fromTo(5, 1, 3, 10, 3, 10), Direction.UP);
         if (tier == VentTier.SUPERHEATED)
             scene.world().showSection(util.select().fromTo(3, 3, 9, 4, 3, 9), Direction.UP);
-        scene.world().setKineticSpeed(util.select().everywhere(), -8);
-        scene.world()
-                .setKineticSpeed(
-                        util.select()
-                                .position(6, 2, 3)
-                                .add(util.select().position(pump))
-                                .add(util.select().position(5, 1, 7))
-                                .add(util.select().fromTo(5, 1, 8, 6, 1, 8)),
-                        8);
+        animateDrivetrain(scene, util, tier);
         scene.world().propagatePipeChange(pump);
-        if (tier == VentTier.SUPERHEATED)
-            scene.world().setKineticSpeed(util.select().position(1, 3, 7)
-                    .add(util.select().fromTo(1, 3, 8, 7, 3, 9))
-                    .add(util.select().fromTo(7, 1, 9, 7, 2, 9)), 64);
         scene.effects().rotationDirectionIndicator(wheel);
         caption(scene, util, drill, 110, "Power the drill to harvest the generated stone.");
         scene.idle(120);
         farmCycle(scene, util, output, sources[0], orestone, tier);
-        farmCycle(scene, util, output, sources[1], orestone, tier);
+        if (tier != VentTier.SUPERHEATED) farmCycle(scene, util, output, sources[1], orestone, tier);
         scene.idle(10);
         caption(
                 scene,
@@ -288,7 +273,7 @@ public final class VentScenes {
                 110,
                 "Collect the stone below the drill, then process it.");
         farmCycle(scene, util, output, sources[0], orestone, tier);
-        farmCycle(scene, util, output, sources[1], orestone, tier);
+        if (tier != VentTier.SUPERHEATED) farmCycle(scene, util, output, sources[1], orestone, tier);
         scene.idle(15);
         if (tier == VentTier.WATER) {
             caption(scene, util, core, 110,
@@ -298,6 +283,41 @@ public final class VentScenes {
             scene.idle(70);
         }
         scene.markAsFinished();
+    }
+
+    private static void animateDrivetrain(CreateSceneBuilder scene, SceneBuildingUtil util, VentTier tier) {
+        // Water falls against the south side of the wheel, producing positive X rotation.
+        scene.world().setKineticSpeed(util.select().fromTo(7, 1, 8, 9, 1, 8), WHEEL_SPEED);
+        gearboxInput(scene, util.grid().at(7, 1, 8), Direction.EAST);
+
+        // The first gearbox reverses its north and west outputs.
+        scene.world().setKineticSpeed(util.select().fromTo(7, 1, 3, 7, 1, 7)
+                .add(util.select().fromTo(5, 1, 8, 6, 1, 8)), -WHEEL_SPEED);
+        gearboxInput(scene, util.grid().at(7, 1, 3), Direction.SOUTH);
+        gearboxInput(scene, util.grid().at(5, 1, 8), Direction.EAST);
+
+        // The drill's three stacked cogs alternate, as do the pump's meshed cogs.
+        scene.world().setKineticSpeed(util.select().position(6, 1, 3)
+                .add(util.select().fromTo(5, 3, 3, 6, 3, 3))
+                .add(util.select().position(5, 1, 7))
+                .add(util.select().position(4, 2, 7)), WHEEL_SPEED);
+        scene.world().setKineticSpeed(util.select().position(6, 2, 3)
+                .add(util.select().position(5, 2, 7)), -WHEEL_SPEED);
+
+        if (tier == VentTier.SUPERHEATED) {
+            gearboxInput(scene, util.grid().at(7, 1, 9), Direction.NORTH);
+            gearboxInput(scene, util.grid().at(7, 3, 9), Direction.DOWN);
+            gearboxInput(scene, util.grid().at(1, 3, 9), Direction.EAST);
+            scene.world().setKineticSpeed(util.select().position(7, 1, 9)
+                    .add(util.select().fromTo(1, 3, 7, 1, 3, 8)), WHEEL_SPEED);
+            scene.world().setKineticSpeed(util.select().position(7, 2, 9)
+                    .add(util.select().fromTo(1, 3, 9, 7, 3, 9)), -WHEEL_SPEED);
+        }
+    }
+
+    private static void gearboxInput(CreateSceneBuilder scene, BlockPos gearbox, Direction input) {
+        scene.world().modifyBlockEntity(gearbox, GearboxBlockEntity.class,
+                entity -> entity.source = gearbox.relative(input));
     }
 
     private static void farmCycle(
@@ -502,7 +522,8 @@ public final class VentScenes {
         prepareCompacting(scene, basin);
         scene.world().modifyBlockEntity(basin.above(2), MechanicalPressBlockEntity.class,
                 press -> press.getPressingBehaviour().start(PressingBehaviour.Mode.BASIN));
-        scene.idle(60);
+        // At 8 RPM the press advances its 240-tick animation one step per scene tick.
+        scene.idle(245);
         scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, entity -> {
             entity.inputTank.getPrimaryHandler().setFluid(FluidStack.EMPTY);
             entity.getInputInventory().setStackInSlot(0, ItemStack.EMPTY);
