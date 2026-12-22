@@ -13,4 +13,6 @@ gradlew.bat text eol=crlf
 *.png binary
 LICENSE -text
 LICENSES/*.txt -text
-src/main/resources/META-INF/LICENSE-molten-vents.txt -text
+
+# Ship resource bytes unchanged on all platforms.
+src/main/resources/** -text !eol

@@ -108,7 +108,7 @@ public final class VentSettings {
     }
 
     private static boolean isProtected(net.minecraft.world.level.block.Block block) {
-        return block instanceof VentBlock
+        return block instanceof VentBlock || block instanceof OilVent.Core
                 || BLOCKS.contains(BuiltInRegistries.BLOCK.getKey(block));
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "create_water_vents:block/desalted_oil_vent_top"
+  }
+}

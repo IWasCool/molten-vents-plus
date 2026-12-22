@@ -1,9 +1,12 @@
 package com.ourcreation.moltenventsplus;
 
+import com.ourcreation.moltenventsplus.scanner.ScannerTarget.Tier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class VentConfig {
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec.EnumValue<Tier> SCANNER_WHEEL;
     public static final ModConfigSpec.IntValue WATER_INTERVAL;
     public static final ModConfigSpec.IntValue WATER_CAPACITY;
     public static final ModConfigSpec.IntValue MOLTEN_CAPACITY;
@@ -11,6 +14,7 @@ public final class VentConfig {
     public static final ModConfigSpec.IntValue MEGA_INTERVAL;
     public static final ModConfigSpec.BooleanValue WATER_WORLDGEN;
     public static final ModConfigSpec.BooleanValue MEGA_WORLDGEN;
+    public static final ModConfigSpec.BooleanValue ENABLE_OIL_VENTS;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -34,7 +38,17 @@ public final class VentConfig {
                 .defineInRange("megaInterval", 10, 1, 1200);
         WATER_WORLDGEN = builder.define("generateWaterVents", true);
         MEGA_WORLDGEN = builder.define("generateMegaVents", true);
+        ENABLE_OIL_VENTS = builder.comment("Enable Desalted Oil and Petroleum vents, including world generation,",
+                        "block placement, Vent Scanner targets and pumpjack extraction. Requires Create: Petrochem.",
+                        "Restart Minecraft or the dedicated server after changing this option.")
+                .worldRestart()
+                .define("enableOilVents", false);
         SPEC = builder.build();
+
+        var client = new ModConfigSpec.Builder();
+        SCANNER_WHEEL = client.comment("The last vent category viewed on the scanner wheel.")
+                .defineEnum("scannerWheel", Tier.WATER);
+        CLIENT_SPEC = client.build();
     }
 
     private VentConfig() {}

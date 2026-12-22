@@ -2,6 +2,7 @@ package com.ourcreation.moltenventsplus.scanner;
 
 import com.ourcreation.moltenventsplus.registry.VentRegistry;
 import com.ourcreation.moltenventsplus.vent.OreStone;
+import com.ourcreation.moltenventsplus.vent.OilVent;
 import com.ourcreation.moltenventsplus.vent.VentTier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,55 +37,68 @@ public enum ScannerTarget {
     SUPERHEATED_CRIMSITE(VentTier.SUPERHEATED, OreStone.CRIMSITE),
     SUPERHEATED_OCHRUM(VentTier.SUPERHEATED, OreStone.OCHRUM),
     SUPERHEATED_SCORCHIA(VentTier.SUPERHEATED, OreStone.SCORCHIA),
-    SUPERHEATED_SCORIA(VentTier.SUPERHEATED, OreStone.SCORIA);
+    SUPERHEATED_SCORIA(VentTier.SUPERHEATED, OreStone.SCORIA),
+    DESALTED_OIL(OilVent.DESALTED_OIL),
+    PETROLEUM(OilVent.PETROLEUM);
 
-    private final VentTier tier;
-    private final OreStone stone;
+    public enum Tier {
+        WATER, MOLTEN, SUPERHEATED, OIL;
+
+        public boolean available() { return this != OIL || OilVent.enabled(); }
+    }
+
+    private static final ScannerTarget[] TARGETS = values();
+    private final Tier tier;
+    private final String id;
+    private final ResourceLocation icon;
     private final List<ResourceKey<Structure>> structures;
     private final Set<ResourceLocation> cores;
 
     ScannerTarget(VentTier tier, OreStone stone) {
-        this.tier = tier;
-        this.stone = stone;
+        this.tier = Tier.valueOf(tier.name());
+        id = tier.id + "_" + stone.id;
+        icon = VentRegistry.ventId(tier, stone, false);
         structures = tier == VentTier.MOLTEN
                 ? List.of(structure("molten_vents:" + stone.id + "_vent"),
                           structure("molten_vents:aquatic_" + stone.id + "_vent"))
                 : List.of(structure("create_water_vents:" + tier.id + "_" + stone.id + "_vent"));
-        cores = Set.of(VentRegistry.ventId(tier, stone, false), VentRegistry.ventId(tier, stone, true));
+        cores = Set.of(icon, VentRegistry.ventId(tier, stone, true));
+    }
+
+    ScannerTarget(OilVent oil) {
+        tier = Tier.OIL;
+        icon = oil.id();
+        id = icon.getPath();
+        structures = List.of(structure(icon.toString()));
+        cores = Set.of(icon);
     }
 
     private static ResourceKey<Structure> structure(String id) {
         return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(id));
     }
 
-    public String id() { return tier.id + "_" + stone.id; }
-    public VentTier tier() { return tier; }
-    public OreStone stone() { return stone; }
-    public int radius() { return radius(tier); }
+    public String id() { return id; }
+    public Tier tier() { return tier; }
+    public int radius() { return 5_000; }
     public int maxResults() { return maxResults(tier); }
     public int warmupTicks() {
-        return switch (tier) { case WATER -> 40; case MOLTEN -> 30; case SUPERHEATED -> 4; };
+        return switch (tier) { case WATER -> 40; case MOLTEN, OIL -> 30; case SUPERHEATED -> 4; };
     }
     public int signalIntervalTicks() {
-        return switch (tier) { case WATER -> 24; case MOLTEN -> 20; case SUPERHEATED -> 2; };
+        return switch (tier) { case WATER -> 24; case MOLTEN, OIL -> 20; case SUPERHEATED -> 2; };
     }
-    public static int maxResults(VentTier tier) {
-        return switch (tier) { case WATER -> 10; case MOLTEN -> 6; case SUPERHEATED -> 3; };
-    }
-    public static int radius(VentTier tier) {
-        return switch (tier) { case WATER -> 1000; case MOLTEN -> 2000; case SUPERHEATED -> 3000; };
+    public static int maxResults(Tier tier) {
+        return switch (tier) { case WATER -> 10; case MOLTEN, OIL -> 6; case SUPERHEATED -> 3; };
     }
     public List<ResourceKey<Structure>> structures() { return structures; }
-    public Component label() { return Component.translatable("block." + VentRegistry.ventId(tier, stone, false).toLanguageKey()); }
-    public ItemStack icon() { return new ItemStack(BuiltInRegistries.ITEM.get(VentRegistry.ventId(tier, stone, false))); }
+    public Component label() { return Component.translatable(icon.toLanguageKey("block")); }
+    public ResourceLocation iconId() { return icon; }
+    public ItemStack icon() { return new ItemStack(BuiltInRegistries.ITEM.get(icon)); }
     public boolean matches(BlockState state) { return cores.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock())); }
-    public static List<ScannerTarget> forTier(VentTier tier) {
-        return Arrays.stream(values()).filter(target -> target.tier == tier).toList();
-    }
-    public static ScannerTarget of(VentTier tier, OreStone stone) {
-        return Arrays.stream(values()).filter(target -> target.tier == tier && target.stone == stone).findFirst().orElseThrow();
+    public static List<ScannerTarget> forTier(Tier tier) {
+        return Arrays.stream(TARGETS).filter(target -> target.tier == tier).toList();
     }
     public static Optional<ScannerTarget> byId(String id) {
-        return Arrays.stream(values()).filter(target -> target.id().equals(id)).findFirst();
+        return Arrays.stream(TARGETS).filter(target -> target.id().equals(id) && target.tier.available()).findFirst();
     }
 }

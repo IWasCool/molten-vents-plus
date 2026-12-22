@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModList;
 
@@ -45,6 +46,8 @@ public final class VentEmiPlugin implements EmiPlugin {
                 return SuperheatedFluidRegistry.hasProvider() && SuperheatedFluidRegistry.isFallback(fluid);
             var item = stack.getItemStack();
             if (item.isEmpty()) return false;
+            if (item.getItem() instanceof BlockItem block && block.getBlock() instanceof OilVent.Core)
+                return !OilVent.enabled();
             if (SuperheatedFluidRegistry.hasProvider() && item.is(SuperheatedFluidRegistry.BUCKET.get())) return true;
             return false;
         });

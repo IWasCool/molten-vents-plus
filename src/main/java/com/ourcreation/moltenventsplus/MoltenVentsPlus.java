@@ -22,6 +22,7 @@ public final class MoltenVentsPlus {
         com.ourcreation.moltenventsplus.registry.ResourceVentRegistry.register(bus);
         com.ourcreation.moltenventsplus.vent.VentSettings.register();
         container.registerConfig(ModConfig.Type.COMMON, VentConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, VentConfig.CLIENT_SPEC);
     }
 
     /** Retired stacks become empty and retired mineral blocks become ordinary, inert stone. */

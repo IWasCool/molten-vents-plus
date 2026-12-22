@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 group = mod_group_id
@@ -11,47 +11,53 @@ java {
 }
 repositories {
     mavenCentral()
-    maven { url = 'https://maven.blamejared.com' }
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.blamejared.com' }
+    maven { url = 'https://maven.shedaniel.me' }
+    maven { url = 'https://maven.architectury.dev' }
     maven { url = 'https://cursemaven.com' }
-    maven { url = 'https://repo.sleeping.town/' }
+    maven { url = 'https://maven.terraformersmc.com/releases' }
 }
+
 dependencies {
-    compileOnly('curse.maven:create-328085:7963363') { transitive = false }
-    compileOnly('curse.maven:molten-vents-824654:6803367') { transitive = false }
+    implementation 'maven.modrinth:create:UjX6dr61'
+    implementation('maven.modrinth:create-molten-vents:By33YVeb') { transitive = false }
+    compileOnly('maven.modrinth:create-petrochem:ei3FtAPI') { transitive = false }
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
-    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.27.0.340'
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.70.0.469'
     compileOnly 'dev.emi:emi-neoforge:1.1.24+1.21.1:api'
     compileOnly('curse.maven:jade-324717:8591319') { transitive = false }
 }
+
 neoForge {
     version = neo_version
-    parchment {
-        minecraftVersion = parchment_minecraft_version
-        mappingsVersion = parchment_mappings_version
-    }
     runs {
         client { client(); gameDirectory = file('run/client') }
         server { server(); gameDirectory = file('run/server'); programArgument '--nogui' }
     }
     mods { "${mod_id}" { sourceSet sourceSets.main } }
 }
-def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    inputs.properties([mod_id: mod_id, mod_name: mod_name, mod_version: mod_version])
-    expand([mod_id: mod_id, mod_name: mod_name, mod_version: mod_version])
-    from 'src/main/templates'
-    into layout.buildDirectory.dir('generated/sources/modMetadata')
+
+sourceSets.main.resources.srcDir 'src/main/templates'
+tasks.named('processResources') {
+    def metadata = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version]
+    inputs.properties(metadata)
+    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+    // Git omits the empty data directories that were part of the published JAR.
+    doLast {
+        new File(destinationDir, 'data/c/tags/item/nuggets').mkdirs()
+        new File(destinationDir, 'data/create_water_vents/recipe/crafting').mkdirs()
+        new File(destinationDir, 'data/create_water_vents/tags/worldgen/biome/has_structure').mkdirs()
+    }
 }
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.withType(AbstractArchiveTask).configureEach {
-    includeEmptyDirs = false
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
-tasks.withType(Jar).configureEach {
-    from('LICENSE') { into 'META-INF'; rename { 'LICENSE-Molten-Vents-Plus.txt' } }
-    from('LICENSES/Create-Quality-of-Life-MIT.txt') { into 'META-INF' }
+tasks.named('jar', Jar) {
+    from('LICENSE') { into 'META-INF' }
+    from('LICENSES') { into 'META-INF/licenses' }
 }

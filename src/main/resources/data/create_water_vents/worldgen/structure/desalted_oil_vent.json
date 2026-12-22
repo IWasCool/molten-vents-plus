@@ -1,0 +1,8 @@
+{
+  "type": "create_water_vents:oil_vent",
+  "biomes": "#create_water_vents:has_desalted_oil_vent",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "oil": "DESALTED_OIL"
+}

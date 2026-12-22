@@ -7,7 +7,6 @@ import com.ourcreation.moltenventsplus.scanner.ScannerNetwork;
 import com.ourcreation.moltenventsplus.scanner.ScannerSearch;
 import com.ourcreation.moltenventsplus.scanner.ScannerTarget;
 import com.ourcreation.moltenventsplus.scanner.VentSurveyorItem;
-import com.ourcreation.moltenventsplus.vent.VentTier;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -45,9 +44,7 @@ public final class ScannerClient {
     private static final ResourceLocation POINTER = graphic("surveyor_pointer");
     private static final ResourceLocation PIN = graphic("surveyor_pin");
     private static final ResourceLocation PULSE = graphic("surveyor_pulse");
-    private static ScannerTarget selected = ScannerTarget.WATER_ASURINE;
     private static ScannerTarget activeTarget = ScannerTarget.WATER_ASURINE;
-    private static VentTier availableTier = VentTier.WATER;
     private static int sequence, pending = -1, cooldown, foundCount;
     private static ClientScannerSearch search;
     private static boolean remote;
@@ -75,16 +72,15 @@ public final class ScannerClient {
         double distance() { return Minecraft.getInstance().player.position().distanceTo(Vec3.atCenterOf(position)); }
     }
 
-    public static void open(VentTier tier) {
+    public static void open() {
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.screen == null) {
-            availableTier = tier;
-            selected = ScannerTarget.of(tier, selected.stone());
-            mc.setScreen(new ScannerScreen(tier));
+            stopScan();
+            mc.setScreen(new ScannerScreen());
         }
     }
 
-    static void select(ScannerTarget target) { selected = target; }
+    static ScannerTarget selectedTarget() { return activeTarget; }
 
     public static void stopScan() { clear(); }
 
@@ -105,12 +101,12 @@ public final class ScannerClient {
 
     static void scan(ScannerTarget target) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || !canScan() || target.tier() != availableTier
+        if (mc.player == null || mc.level == null || !canScan() || !target.tier().available()
                 || !mc.player.isAlive() || mc.player.isSpectator() || !mc.level.dimension().equals(Level.OVERWORLD)) return;
-        boolean held = mc.player.getMainHandItem().getItem() instanceof VentSurveyorItem main && main.supports(target)
-                || mc.player.getOffhandItem().getItem() instanceof VentSurveyorItem off && off.supports(target);
+        boolean held = mc.player.getMainHandItem().getItem() instanceof VentSurveyorItem
+                || mc.player.getOffhandItem().getItem() instanceof VentSurveyorItem;
         if (!held) return;
-        selected = activeTarget = target;
+        activeTarget = target;
         clearSignals();
         scanDimension = mc.level.dimension();
         foundCount = 0;
@@ -288,11 +284,18 @@ public final class ScannerClient {
 
     private static int color(float alpha, int rgb) { return Mth.clamp(Math.round(alpha * 255), 0, 255) << 24 | rgb; }
 
-    /** Xaero's native waypoint badge: a gold 9px square with this scanner's white initial. */
+    /** Compact dark cyan waypoint badge inset from the top edge. */
     private static void mapPin(GuiGraphics g, int x, float alpha) {
         var font = Minecraft.getInstance().font;
-        g.fill(x - 4, 0, x + 5, 9, color(alpha, 0xFFAA00));
-        g.drawString(font, "V", x + 1 - font.width("V") / 2, 1, color(alpha, 0xFFFFFF), false);
+        g.pose().pushPose();
+        try {
+            g.pose().translate(x - 3, 1, 0);
+            g.pose().scale(7F / 9F, 7F / 9F, 1);
+            g.fill(0, 0, 9, 9, color(alpha, ScannerMapBridge.PIN_COLOR));
+            g.drawString(font, "V", 5 - font.width("V") / 2, 1, color(alpha, 0xFFFFFF), false);
+        } finally {
+            g.pose().popPose();
+        }
     }
 
     private static ResourceLocation graphic(String name) {

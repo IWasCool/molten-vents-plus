@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 
-/** A full pure-stone batch needs 32 output stacks in addition to Create's input slot. */
+/** Retains output capacity for pure-stone recipes, including data packs with larger yields. */
 @Mixin(value = CrushingWheelControllerBlockEntity.class, remap = false)
 abstract class PureCrushingCapacityMixin {
     @Shadow public ProcessingInventory inventory;

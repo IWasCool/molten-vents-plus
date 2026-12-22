@@ -6,14 +6,22 @@ Create: Molten Vents + expands Create: Molten Vents with water and superheated d
 
 - **Water vents.** Use water to get impure ore stone from common, limited deposits.
 - **Superheated vents.** Use superheated lava to get pure ore stone from rarer deposits.
-- **Vent Surveyors.** Find deposits by material and vent type.
+- **Vent Scanner.** Choose a vent type and material to search up to 5,000 blocks away.
 - **Ponder tutorials.** Learn to activate vents and automate their output.
+- **Oil vents.** With Create: Petrochem installed, enable oil vents in the common configuration to find Desalted Oil and Petroleum.
 
 ## Compatibility
 
-- **Required.** Minecraft 1.21.1, NeoForge, Create, and Create: Molten Vents. Install on the client and server.
+- **Required.** Minecraft 1.21.1, NeoForge 21.1.251+, Create 6.0.10+, and Create: Molten Vents 2.1.1+. Install on the client and server.
 - **Recipe viewers.** See vent inputs, outputs, and processing recipes in JEI or EMI. Jade can display vent information in-world.
 - **Optional integrations.** Use Create Quality of Life’s superheated lava recipe when available, or find deposits through supported exploration tools and map integrations.
+
+## v1.1.0 Update Log
+
+- Replaced the Vent Surveyors with one dedicated Vent Scanner and redesigned its model and interface.
+- Extended scanner range to 5,000 blocks.
+- Added optional Create: Petrochem integration and two oil vents, Desalted Oil and Petroleum. Oil vents are off by default.
+- Updated Water and Superheated Vent textures and scanner translations across all 18 supported languages.
 
 ## Language Support
 
@@ -24,6 +32,10 @@ Other locales fall back to English.
 ## Downloads
 
 [Modrinth](https://modrinth.com/mod/create-molten-vents-plus) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-molten-vents-plus) · [GitHub Releases](https://github.com/IWasCool/molten-vents-plus/releases)
+
+## Build
+
+Run `./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows, with JDK 21. The mod JAR is written to `build/libs/`.
 
 ## License
 

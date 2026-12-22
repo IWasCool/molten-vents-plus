@@ -16,6 +16,11 @@ public final class VentJeiPlugin implements IModPlugin {
         manager.getRecipeType(ResourceLocation.fromNamespaceAndPath("create", "crushing"))
                 .ifPresent(type -> hideMillstoneOnlyScoria(manager, type));
         var hidden=new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+        if (!OilVent.enabled()) {
+            for (var oil : OilVent.values()) {
+                hidden.add(BuiltInRegistries.ITEM.get(oil.id()).getDefaultInstance());
+            }
+        }
         if(com.ourcreation.moltenventsplus.registry.SuperheatedFluidRegistry.hasProvider()) {
             hidden.add(com.ourcreation.moltenventsplus.registry.SuperheatedFluidRegistry.BUCKET.get().getDefaultInstance());
             var fluid=new net.neoforged.neoforge.fluids.FluidStack(

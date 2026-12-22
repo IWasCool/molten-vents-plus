@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "create_water_vents:desalted_oil_vent",
+      "weight": 1
+    },
+    {
+      "structure": "create_water_vents:petroleum_vent",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 5,
+    "salt": 1045350731,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

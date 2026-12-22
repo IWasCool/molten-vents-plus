@@ -4,6 +4,7 @@ import com.ourcreation.moltenventsplus.vent.*;
 import com.ourcreation.moltenventsplus.worldgen.VentFeature;
 import com.ourcreation.moltenventsplus.worldgen.VentPiece;
 import com.ourcreation.moltenventsplus.worldgen.VentStructure;
+import com.ourcreation.moltenventsplus.worldgen.OilVentStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,10 @@ public final class VentRegistry {
                                 .lightLevel(state -> tier == VentTier.WATER ? 5 : 15)));
             }
         }
+        for (var oil : OilVent.values()) {
+            register(oil.id().getPath(), () -> new OilVent.Core(oil,
+                    stoneProperties().mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).pushReaction(PushReaction.BLOCK)));
+        }
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VentBlockEntity>> VENT_ENTITY =
@@ -58,6 +63,14 @@ public final class VentRegistry {
             STRUCTURES.register("vent", () -> () -> VentStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> VENT_PIECE =
             PIECES.register("vent", () -> (StructurePieceType.ContextlessType) VentPiece::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OilVent.Reservoir>> OIL_ENTITY =
+            ENTITIES.register("oil_vent", () -> BlockEntityType.Builder.of(OilVent.Reservoir::new,
+                    ENTRIES.get(OilVent.DESALTED_OIL.id().getPath()).get(),
+                    ENTRIES.get(OilVent.PETROLEUM.id().getPath()).get()).build(null));
+    public static final DeferredHolder<StructureType<?>, StructureType<OilVentStructure>> OIL_STRUCTURE =
+            STRUCTURES.register("oil_vent", () -> () -> OilVentStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> OIL_PIECE =
+            PIECES.register("oil_vent", () -> (StructurePieceType.ContextlessType) OilVentStructure.Piece::new);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("vents", () ->
             CreativeModeTab.builder().title(Component.translatable("itemGroup." + MODID))
                     .icon(() -> new ItemStack(block(VentTier.WATER, OreStone.ASURINE, true)))
@@ -66,10 +79,13 @@ public final class VentRegistry {
                             output.accept(BuiltInRegistries.ITEM.get(ventId(VentTier.MOLTEN, stone, false)));
                             output.accept(BuiltInRegistries.ITEM.get(ventId(VentTier.MOLTEN, stone, true)));
                         }
-                        ITEMS.getEntries().forEach(item -> output.accept(item.get()));
-                        output.accept(ScannerRegistry.VENT_SURVEYOR.get());
-                        output.accept(ScannerRegistry.MOLTEN_VENT_SURVEYOR.get());
-                        output.accept(ScannerRegistry.SUPERHEATED_VENT_SURVEYOR.get());
+                        boolean oilEnabled = OilVent.enabled();
+                        ITEMS.getEntries().forEach(item -> {
+                            if (oilEnabled || !(item.get() instanceof BlockItem block && block.getBlock() instanceof OilVent.Core)) {
+                                output.accept(item.get());
+                            }
+                        });
+                        output.accept(ScannerRegistry.VENT_SCANNER.get());
                         if (!SuperheatedFluidRegistry.hasProvider()) output.accept(SuperheatedFluidRegistry.BUCKET.get());
                     })
                     .build());

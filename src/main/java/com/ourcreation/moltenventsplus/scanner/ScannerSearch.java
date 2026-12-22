@@ -55,7 +55,9 @@ public final class ScannerSearch {
     public static final int COOLDOWN_TICKS = 20;
     public static final int MAX_SEARCH_TICKS = 6000;
     private static final int MAX_ACTIVE_SEARCHES = 16;
-    private static final int MAX_CANDIDATES = 4096;
+    // The 5,000-block water scan spans up to 80 by 80 placement cells before radius filtering.
+    private static final int MAX_PLACEMENT_CELLS = 6_400;
+    private static final int MAX_CANDIDATES = 5_120;
     private static final int MAX_KNOWN_VENT_CHUNKS = 8192;
     private static final int MAX_CONFIRMATIONS = 2;
     private static final int MAX_FAILED_CONFIRMATIONS = 32;
@@ -192,11 +194,6 @@ public final class ScannerSearch {
                 || player.getOffhandItem().getItem() instanceof VentSurveyorItem;
     }
 
-    public static boolean supports(ServerPlayer player, ScannerTarget target) {
-        return player.getMainHandItem().getItem() instanceof VentSurveyorItem main && main.supports(target)
-                || player.getOffhandItem().getItem() instanceof VentSurveyorItem off && off.supports(target);
-    }
-
     public static void request(ServerPlayer player, ScannerNetwork.Request request) {
         var state = STATES.computeIfAbsent(player.server, ignored -> new State());
         var uuid = player.getUUID();
@@ -212,10 +209,6 @@ public final class ScannerSearch {
         }
         if (!holding(player) || !player.isAlive() || player.isSpectator()) {
             reject(player, request, "not_held", 0);
-            return;
-        }
-        if (!supports(player, target.get())) {
-            reject(player, request, "tier_locked", 0);
             return;
         }
         if (!player.level().dimension().equals(Level.OVERWORLD)) {
@@ -290,7 +283,7 @@ public final class ScannerSearch {
                 int spacing = placement.spacing();
                 int minX = Math.floorDiv(minChunkX, spacing), maxX = Math.floorDiv(maxChunkX, spacing);
                 int minZ = Math.floorDiv(minChunkZ, spacing), maxZ = Math.floorDiv(maxChunkZ, spacing);
-                if ((long) (maxX - minX + 1) * (maxZ - minZ + 1) > MAX_CANDIDATES) return null;
+                if ((long) (maxX - minX + 1) * (maxZ - minZ + 1) > MAX_PLACEMENT_CELLS) return null;
                 for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
                     var cp = placement.getPotentialStructureChunk(level.getSeed(), x * spacing, z * spacing);
                     long lower = lowerDistanceSquared(origin, cp);
