@@ -12,7 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@EventBusSubscriber(modid=MoltenVentsPlus.MODID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+@EventBusSubscriber(modid = MoltenVentsPlus.MODID, value = Dist.CLIENT)
 public final class VentPonder implements PonderPlugin {
     @SubscribeEvent public static void setup(FMLClientSetupEvent event){PonderIndex.addPlugin(new VentPonder());}
     @Override public String getModId(){return MoltenVentsPlus.MODID;}

@@ -13,17 +13,18 @@ Create: Molten Vents + expands Create: Molten Vents with water and superheated d
 ## Compatibility
 
 - **Required.** Minecraft 1.21.1, NeoForge 21.1.251+, Create 6.0.10+, and Create: Molten Vents 2.1.1+. Install on the client and server.
-- **Recipe viewers.** See vent inputs, outputs, and processing recipes in JEI or EMI. Jade can display vent information in-world.
+- **Recipe viewers.** See vent inputs, outputs, and processing recipes in JEI, EMI, or REI. Jade can display vent information in-world.
 - **Optional integrations.** Use Create Quality of Life’s superheated lava recipe when available, or find deposits through supported exploration tools and map integrations.
 
-## v1.1.1 Update Log
+## v1.1.2 Update Log
 
-- Nerfed Superheated Vent crushing yields to about 7 ingots, coal, or quartz per pure stone on average.
-- Crimsite now drops redstone dust instead of iron.
-- Increased netherite scrap drops for pure ore stones.
-- Added configurable biome weights for vent materials.
-- Adjusted Water Vent activation Ponders.
-- Vents can now use the create v6.0 instant processing system.
+- Fixed Vent Scanner orientation in item frames.
+- Restored the original inventory and hotbar scanner pose.
+- Added native REI support.
+- Fixed missing EMI processing recipes.
+- Updated translations across all 18 languages.
+- Corrected Ponder tutorials.
+- Optimized vent generation, scanning and block conversion.
 
 ## Language Support
 
@@ -34,6 +35,10 @@ Other locales fall back to English.
 ## Downloads
 
 [Modrinth](https://modrinth.com/mod/create-molten-vents-plus) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-molten-vents-plus) · [GitHub Releases](https://github.com/IWasCool/molten-vents-plus/releases)
+
+## Source for earlier releases
+
+The original 1.1.0 and 1.1.1 tags contain release notes only. The matching source is available for [v1.1.0](https://github.com/IWasCool/molten-vents-plus/tree/v1.1.0-source) and [v1.1.1](https://github.com/IWasCool/molten-vents-plus/tree/v1.1.1-source). Each release also includes a source ZIP under Assets.
 
 ## Build
 

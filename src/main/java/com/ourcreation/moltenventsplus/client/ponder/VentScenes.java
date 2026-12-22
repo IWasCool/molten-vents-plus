@@ -125,9 +125,9 @@ public final class VentScenes {
                 .leftClick()
                 .withItem(new ItemStack(Items.IRON_PICKAXE));
         caption(scene, util, output, 90, switch (tier) {
-            case WATER -> "Mine the stone, then add another water source.";
-            case MOLTEN -> "Mine the stone, then add another lava source.";
-            case SUPERHEATED -> "Mine the pure stone, then add another superheated lava source.";
+            case WATER -> "Mine the block, then add another water source.";
+            case MOLTEN -> "Mine the block, then add another lava source.";
+            case SUPERHEATED -> "Mine the pure block, then add another superheated lava source.";
         });
         breakStone(scene, output, 5);
         var drop =
@@ -148,14 +148,14 @@ public final class VentScenes {
                 output,
                 100,
                 switch (tier) {
-                    case WATER -> "Mill impure stone for a small chance of resources.";
-                    case MOLTEN -> "Crush the vent's stone for resources. Check JEI for drops.";
-                    case SUPERHEATED -> "Crush pure stone for extra crushed ores and nuggets, not more stone.";
+                    case WATER -> "Mill impure blocks for a small chance of getting resources.";
+                    case MOLTEN -> "Crush the blocks for resources. Check JEI, EMI or REI for drops.";
+                    case SUPERHEATED -> "Crush pure blocks for extra crushed ore and nuggets.";
                 });
         scene.idle(110);
         if (tier == VentTier.WATER) {
             caption(scene, util, core, 110,
-                    "Water vents have a finite reserve. Once spent, the core becomes impure stone.");
+                    "Water vents have a limited supply. When it runs out, the core becomes an impure block.");
             scene.idle(50);
             scene.world().setBlock(core, orestone, false);
             scene.idle(70);
@@ -261,7 +261,7 @@ public final class VentScenes {
         animateDrivetrain(scene, util, tier);
         scene.world().propagatePipeChange(pump);
         scene.effects().rotationDirectionIndicator(wheel);
-        caption(scene, util, drill, 110, "Power the drill to harvest the generated stone.");
+        caption(scene, util, drill, 110, "Power the drill to harvest the generated block.");
         scene.idle(120);
         farmCycle(scene, util, output, sources[0], orestone, tier);
         if (tier != VentTier.SUPERHEATED) farmCycle(scene, util, output, sources[1], orestone, tier);
@@ -271,13 +271,13 @@ public final class VentScenes {
                 util,
                 output.below(),
                 110,
-                "Collect the stone below the drill, then process it.");
+                "Collect the block below the drill, then process it.");
         farmCycle(scene, util, output, sources[0], orestone, tier);
         if (tier != VentTier.SUPERHEATED) farmCycle(scene, util, output, sources[1], orestone, tier);
         scene.idle(15);
         if (tier == VentTier.WATER) {
             caption(scene, util, core, 110,
-                    "Water vents have a finite reserve. Once spent, the core becomes impure stone.");
+                    "Water vents have a limited supply. When it runs out, the core becomes an impure block.");
             scene.idle(50);
             scene.world().setBlock(core, orestone, false);
             scene.idle(70);

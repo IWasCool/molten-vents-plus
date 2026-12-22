@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /** Replays the saved deposit seed for each intersecting chunk, writing only inside that chunk. */
-public final class VentPiece extends StructurePiece {
+public final class VentPiece extends StructurePiece implements VentOrigin {
     private final BlockPos origin;
     private final VentTier tier;
     private final OreStone stone;
@@ -57,6 +57,8 @@ public final class VentPiece extends StructurePiece {
         seed = tag.getLong("Seed");
         shapeVersion = tag.getInt("ShapeVersion");
     }
+
+    @Override public BlockPos ventOrigin() { return origin; }
 
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {

@@ -13,10 +13,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** One whitelisted material in one vent tier, including its active and dormant cores. */
 public enum ScannerTarget {
@@ -47,7 +48,14 @@ public enum ScannerTarget {
         public boolean available() { return this != OIL || OilVent.enabled(); }
     }
 
-    private static final ScannerTarget[] TARGETS = values();
+    private static final List<ScannerTarget> TARGETS = List.of(values());
+    private static final Map<Tier, List<ScannerTarget>> BY_TIER = TARGETS.stream()
+            .collect(Collectors.groupingBy(ScannerTarget::tier, Collectors.toUnmodifiableList()));
+    private static final Map<String, ScannerTarget> BY_ID = TARGETS.stream()
+            .collect(Collectors.toUnmodifiableMap(ScannerTarget::id, target -> target));
+    private static final Map<ResourceLocation, ScannerTarget> BY_STRUCTURE = TARGETS.stream()
+            .flatMap(target -> target.structures.stream().map(key -> Map.entry(key.location(), target)))
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
     private final Tier tier;
     private final String id;
     private final ResourceLocation icon;
@@ -96,9 +104,13 @@ public enum ScannerTarget {
     public ItemStack icon() { return new ItemStack(BuiltInRegistries.ITEM.get(icon)); }
     public boolean matches(BlockState state) { return cores.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock())); }
     public static List<ScannerTarget> forTier(Tier tier) {
-        return Arrays.stream(TARGETS).filter(target -> target.tier == tier).toList();
+        return BY_TIER.getOrDefault(tier, List.of());
+    }
+    static ScannerTarget forStructure(ResourceLocation id) {
+        return BY_STRUCTURE.get(id);
     }
     public static Optional<ScannerTarget> byId(String id) {
-        return Arrays.stream(TARGETS).filter(target -> target.id().equals(id) && target.tier.available()).findFirst();
+        // Oil availability can change when the common config is loaded.
+        return id == null ? Optional.empty() : Optional.ofNullable(BY_ID.get(id)).filter(target -> target.tier.available());
     }
 }

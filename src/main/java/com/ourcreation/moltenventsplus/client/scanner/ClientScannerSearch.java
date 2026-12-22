@@ -78,6 +78,8 @@ final class ClientScannerSearch {
     private void inspect() {
         long deadline = System.nanoTime() + WORK_BUDGET_NANOS;
         int blocks = 0, sections = 0, visitedChunks = 0;
+        // The client cannot unload chunks mid-tick. Recheck on every new tick or chunk.
+        LevelChunk chunk = null;
         while (blocks < BLOCKS_PER_TICK && sections < SECTIONS_PER_TICK
                 && visitedChunks < CHUNKS_PER_TICK && System.nanoTime() < deadline
                 && found + signals.size() < target.maxResults()) {
@@ -86,8 +88,9 @@ final class ClientScannerSearch {
                 current = chunks.get(chunkIndex++);
                 sectionIndex = blockIndex = 0;
                 visitedChunks++;
+                chunk = null;
             }
-            var chunk = loaded(current.x, current.z);
+            if (chunk == null) chunk = loaded(current.x, current.z);
             if (chunk == null || sectionIndex >= chunk.getSections().length) { current = null; continue; }
             var section = chunk.getSection(sectionIndex);
             if (blockIndex == 0) {

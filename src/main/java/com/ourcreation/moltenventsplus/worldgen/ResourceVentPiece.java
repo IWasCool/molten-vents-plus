@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /** Original piece IDs/NBT remain unchanged; optional resources have their own saved piece type. */
-public final class ResourceVentPiece extends StructurePiece {
+public final class ResourceVentPiece extends StructurePiece implements VentOrigin {
     private final BlockPos origin;
     private final VentResource resource;
     private final VentTier tier;
@@ -52,6 +52,8 @@ public final class ResourceVentPiece extends StructurePiece {
         seed = tag.getLong("Seed");
         shapeVersion = tag.getInt("ShapeVersion");
     }
+
+    @Override public BlockPos ventOrigin() { return origin; }
 
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putLong("Origin", origin.asLong());

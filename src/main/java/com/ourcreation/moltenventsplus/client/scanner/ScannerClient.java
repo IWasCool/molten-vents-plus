@@ -314,7 +314,7 @@ public final class ScannerClient {
         RenderSystem.disableBlend();
     }
 
-    @EventBusSubscriber(modid = MoltenVentsPlus.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = MoltenVentsPlus.MODID, value = Dist.CLIENT)
     public static final class Setup {
         @SubscribeEvent
         public static void setup(FMLClientSetupEvent event) {

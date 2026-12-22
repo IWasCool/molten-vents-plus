@@ -7,6 +7,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(MoltenVentsPlus.MODID)
@@ -21,8 +23,11 @@ public final class MoltenVentsPlus {
         com.ourcreation.moltenventsplus.registry.ScannerRegistry.register(bus);
         com.ourcreation.moltenventsplus.registry.ResourceVentRegistry.register(bus);
         com.ourcreation.moltenventsplus.vent.VentSettings.register();
-        container.registerConfig(ModConfig.Type.COMMON, VentConfig.SPEC);
-        container.registerConfig(ModConfig.Type.CLIENT, VentConfig.CLIENT_SPEC);
+        var configs = FMLPaths.CONFIGDIR.get();
+        container.registerConfig(ModConfig.Type.COMMON, VentConfig.SPEC, VentConfigFiles.migrate(configs, "common"));
+        if (FMLEnvironment.dist.isClient()) {
+            container.registerConfig(ModConfig.Type.CLIENT, VentConfig.CLIENT_SPEC, VentConfigFiles.migrate(configs, "client"));
+        }
     }
 
     /** Retired stacks become empty and retired mineral blocks become ordinary, inert stone. */

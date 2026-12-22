@@ -2,6 +2,7 @@ package com.ourcreation.moltenventsplus.scanner;
 
 import com.mojang.logging.LogUtils;
 import com.ourcreation.moltenventsplus.MoltenVentsPlus;
+import com.ourcreation.moltenventsplus.worldgen.VentOrigin;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -182,8 +184,8 @@ public final class ScannerSearch {
                 var start = manager.getStartForStructure(SectionPos.bottomOf(chunk), placed.structure.value(), chunk);
                 if (start == null || !start.isValid()) continue;
                 for (var piece : start.getPieces()) {
-                    var tag = piece.createTag(serialization);
-                    if (tag.contains("Origin", Tag.TAG_LONG)) add(BlockPos.of(tag.getLong("Origin")));
+                    var position = originOf(piece, serialization);
+                    if (position != null) add(position);
                 }
             }
         }
@@ -332,6 +334,7 @@ public final class ScannerSearch {
         state.confirmations.removeIf(CompletableFuture::isDone);
         long deadline = System.nanoTime() + WORK_BUDGET_NANOS;
         drainLoadedStarts(event.getServer(), state, deadline);
+        if (state.jobs.isEmpty()) return;
         // Cancellation and expiry are cheap and must still run when a busy server has
         // no spare world-generation time for additional candidate checks this tick.
         for (var entry : new ArrayList<>(state.jobs.entrySet())) {
@@ -499,18 +502,16 @@ public final class ScannerSearch {
     @SubscribeEvent
     public static void loaded(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(Level.OVERWORLD)) return;
+        var structures = event.getChunk().getAllStarts();
+        if (structures.isEmpty()) return;
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var starts = new ArrayList<PendingStart>();
-        for (var entry : event.getChunk().getAllStarts().entrySet()) {
+        for (var entry : structures.entrySet()) {
             if (!entry.getValue().isValid()) continue;
             var id = registry.getKey(entry.getKey());
             if (id == null) continue;
-            for (var target : ScannerTarget.values()) {
-                if (target.structures().stream().anyMatch(key -> key.location().equals(id))) {
-                    starts.add(new PendingStart(target, entry.getValue()));
-                    break;
-                }
-            }
+            var target = ScannerTarget.forStructure(id);
+            if (target != null) starts.add(new PendingStart(target, entry.getValue()));
         }
         if (starts.isEmpty()) return;
         // Chunk load may run before FULL promotion. Capture references only; defer all
@@ -521,9 +522,16 @@ public final class ScannerSearch {
             pending.put(cp, new PendingChunk(level, List.copyOf(starts)));
     }
 
+    private static BlockPos originOf(StructurePiece piece, StructurePieceSerializationContext context) {
+        if (piece instanceof VentOrigin vent) return vent.ventOrigin();
+        // Retain support for old saves and pieces supplied by other mods.
+        var tag = piece.createTag(context);
+        return tag.contains("Origin", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Origin")) : null;
+    }
+
     private static void drainLoadedStarts(MinecraftServer server, State state, long deadline) {
         var pending = PENDING_STARTS.get(server);
-        if (pending == null) return;
+        if (pending == null || pending.isEmpty()) return;
         int count = 0;
         for (var entry : pending.entrySet()) {
             if (count++ >= 32 || System.nanoTime() >= deadline) break;
@@ -534,8 +542,8 @@ public final class ScannerSearch {
             for (var start : data.starts) {
                 var origins = new ArrayList<BlockPos>();
                 for (var piece : start.start.getPieces()) {
-                    var tag = piece.createTag(serialization);
-                    if (tag.contains("Origin", Tag.TAG_LONG)) origins.add(BlockPos.of(tag.getLong("Origin")));
+                    var position = originOf(piece, serialization);
+                    if (position != null) origins.add(position);
                 }
                 if (!origins.isEmpty()) known.computeIfAbsent(start.target, ignored -> new ArrayList<>()).addAll(origins);
             }

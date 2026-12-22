@@ -13,6 +13,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class VentBiomeDistribution {
     private static final OreStone[] STONES = OreStone.values();
@@ -109,10 +110,10 @@ public final class VentBiomeDistribution {
         builder.pop();
     }
 
-    private static ModConfigSpec.ConfigValue<List<? extends String>> defineList(
+    private static Selectors defineList(
             ModConfigSpec.Builder builder, String name, List<String> defaults, String comment) {
-        return builder.comment(comment).worldRestart().defineListAllowEmpty(name, defaults, () -> "minecraft:plains",
-                value -> value instanceof String entry && selectorId(entry) != null);
+        return new Selectors(builder.comment(comment).worldRestart().defineListAllowEmpty(name, defaults,
+                () -> "minecraft:plains", value -> value instanceof String entry && selectorId(entry) != null));
     }
 
     private static ResourceLocation selectorId(String entry) {
@@ -120,23 +121,43 @@ public final class VentBiomeDistribution {
         return id.indexOf(':') > 0 && !id.endsWith(":") ? ResourceLocation.tryParse(id) : null;
     }
 
-    private static boolean matches(Holder<Biome> biome, List<? extends String> selectors) {
-        for (String selector : selectors) {
-            ResourceLocation id = selectorId(selector);
-            if (id != null && (selector.startsWith("#") ? biome.is(TagKey.create(Registries.BIOME, id)) : biome.is(id))) {
-                return true;
-            }
+    /** Share parsed IDs across generation threads, but resolve tag membership against the live biome. */
+    private static final class Selectors {
+        private record Parsed(List<String> source, List<Predicate<Holder<Biome>>> tests) {}
+
+        private final ModConfigSpec.ConfigValue<List<? extends String>> config;
+        private volatile Parsed parsed;
+
+        Selectors(ModConfigSpec.ConfigValue<List<? extends String>> config) {
+            this.config = config;
         }
-        return false;
+
+        boolean matches(Holder<Biome> biome) {
+            var entries = config.get();
+            var current = parsed;
+            if (current == null || !current.source.equals(entries)) {
+                List<String> source = List.copyOf(entries);
+                current = new Parsed(source, source.stream().map(Selectors::compile).toList());
+                parsed = current;
+            }
+            for (var test : current.tests) if (test.test(biome)) return true;
+            return false;
+        }
+
+        private static Predicate<Holder<Biome>> compile(String entry) {
+            var id = selectorId(entry);
+            if (id == null) return biome -> false;
+            if (!entry.startsWith("#")) return biome -> biome.is(id);
+            var tag = TagKey.create(Registries.BIOME, id);
+            return biome -> biome.is(tag);
+        }
     }
 
-    private record BiomeLists(ModConfigSpec.ConfigValue<List<? extends String>> common,
-                              ModConfigSpec.ConfigValue<List<? extends String>> secondary,
-                              ModConfigSpec.ConfigValue<List<? extends String>> excluded) {
+    private record BiomeLists(Selectors common, Selectors secondary, Selectors excluded) {
         int weight(Holder<Biome> biome) {
-            if (matches(biome, excluded.get())) return NORMAL_WEIGHT;
-            if (matches(biome, common.get())) return COMMON_WEIGHT;
-            return matches(biome, secondary.get()) ? SECONDARY_WEIGHT : NORMAL_WEIGHT;
+            if (excluded.matches(biome)) return NORMAL_WEIGHT;
+            if (common.matches(biome)) return COMMON_WEIGHT;
+            return secondary.matches(biome) ? SECONDARY_WEIGHT : NORMAL_WEIGHT;
         }
     }
 }

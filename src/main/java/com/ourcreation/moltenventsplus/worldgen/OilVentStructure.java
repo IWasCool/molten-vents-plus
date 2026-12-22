@@ -88,10 +88,12 @@ public final class OilVentStructure extends Structure {
         return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(host.getBlock());
     }
 
-    public static final class Piece extends StructurePiece {
+    public static final class Piece extends StructurePiece implements VentOrigin {
         private final OilVent oil;
         private final BlockPos origin;
         private final boolean buried;
+
+        @Override public BlockPos ventOrigin() { return origin; }
 
         Piece(BlockPos origin, OilVent oil) {
             super(VentRegistry.OIL_PIECE.get(), 0, BoundingBox.fromCorners(

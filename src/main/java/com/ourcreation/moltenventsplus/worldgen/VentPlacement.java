@@ -38,6 +38,7 @@ public final class VentPlacement {
         random.setLargeFeatureWithSalt(seed, chunk.x, chunk.z, 0x4D564300 ^ family.hashCode());
         int roll = random.nextInt(1000);
         int count = roll == 0 ? 3 : roll < 50 ? 2 : 1;
+        if (count == 1) return List.of(BlockPos.ZERO);
         int distance = radius * 2 + 1;
         int turn = random.nextInt(4);
         var next = switch (turn) {
@@ -46,7 +47,6 @@ public final class VentPlacement {
             case 3 -> new BlockPos(0, 0, -distance);
             default -> new BlockPos(distance, 0, 0);
         };
-        if (count == 1) return List.of(BlockPos.ZERO);
         if (count == 2) return List.of(BlockPos.ZERO, next);
         return List.of(BlockPos.ZERO, next, new BlockPos(-next.getZ(), 0, next.getX()));
     }

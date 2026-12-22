@@ -29,6 +29,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class VentDrillHarvest {
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     private VentDrillHarvest() {}
 
     private static final class Materials {
@@ -59,7 +61,7 @@ public final class VentDrillHarvest {
         var material = Materials.BY_OUTPUT.get(state.getBlock());
         if (material == null || state != material.output() || level.restoringBlockSnapshots
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) return null;
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             var corePos = pos.relative(direction);
             if (!level.hasChunkAt(corePos) || !level.getBlockState(corePos).is(material.activeCore())) continue;
             var entity = level.getBlockEntity(corePos);
@@ -86,7 +88,7 @@ public final class VentDrillHarvest {
 
     @Nullable
     private static FluidBuffer drill(ServerLevel level, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             BlockPos drillPos = pos.relative(direction);
             if (!level.hasChunkAt(drillPos)) continue;
             if (level.getBlockEntity(drillPos) instanceof FluidBuffer drill

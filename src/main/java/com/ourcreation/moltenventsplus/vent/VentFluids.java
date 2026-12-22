@@ -9,9 +9,10 @@ import java.util.Optional;
 
 public final class VentFluids {
     public static List<Fluid> inputs(VentTier tier) {
+        boolean externalLava = SuperheatedFluidRegistry.hasProvider();
         return BuiltInRegistries.FLUID.stream()
                 .filter(fluid -> fluid.defaultFluidState().isSource() && fluid.defaultFluidState().is(tier.input))
-                .filter(fluid -> !SuperheatedFluidRegistry.hasProvider() || !SuperheatedFluidRegistry.isFallback(fluid))
+                .filter(fluid -> !externalLava || !SuperheatedFluidRegistry.isFallback(fluid))
                 .toList();
     }
 

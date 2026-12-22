@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
@@ -33,6 +34,7 @@ public final class ScannerScreen extends Screen {
     private Tier tier;
     private List<ScannerTarget> targets;
     private Button[] choices = new Button[0];
+    private ItemStack[] icons = new ItemStack[0];
     private Button previousWheel, nextWheel;
     private int cx, cy, hovered = -1;
     private boolean keyboard, pressedArrow;
@@ -90,9 +92,11 @@ public final class ScannerScreen extends Screen {
         nextWheel.setMessage(typeName(adjacentTier(1)));
         targets = ScannerTarget.forTier(tier);
         choices = new Button[targets.size()];
+        icons = new ItemStack[targets.size()];
         hovered = -1;
         for (int i = 0; i < targets.size(); i++) {
             var target = targets.get(i);
+            icons[i] = target.icon();
             double angle = choiceAngle(i);
             int x = cx + (int) Math.round(Math.cos(angle) * ICON_RADIUS);
             int y = cy + (int) Math.round(Math.sin(angle) * ICON_RADIUS);
@@ -196,12 +200,10 @@ public final class ScannerScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         if (!keyboard) point(mouseX, mouseY);
         renderWheel(g);
-        for (int i = 0; i < targets.size(); i++) {
-            var target = targets.get(i);
-            double angle = choiceAngle(i);
-            int x = cx + (int) Math.round(Math.cos(angle) * ICON_RADIUS) - 8;
-            int y = cy + (int) Math.round(Math.sin(angle) * ICON_RADIUS) - 8;
-            g.renderItem(target.icon(), x, y);
+        for (int i = 0; i < choices.length; i++) {
+            var button = choices[i];
+            g.renderItem(icons[i], button.getX() + (button.getWidth() - 16) / 2,
+                    button.getY() + (button.getHeight() - 16) / 2);
         }
         line(g, title, cy - RADIUS - 18, 0xFFDCDFD9);
     }

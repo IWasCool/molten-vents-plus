@@ -2,6 +2,7 @@ package com.ourcreation.moltenventsplus.vent;
 
 import com.ourcreation.moltenventsplus.VentConfig;
 import com.ourcreation.moltenventsplus.registry.VentRegistry;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -15,10 +16,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.ArrayDeque;
-import java.util.HashSet;
 
 public final class VentBlockEntity extends BlockEntity {
     private static final int WATER_RESERVE_VERSION = 1;
+    private static final Direction[] DIRECTIONS = Direction.values();
     private int waterRemaining = -1;
     private boolean waterReserveUpgradePending;
 
@@ -115,26 +116,27 @@ public final class VentBlockEntity extends BlockEntity {
     private static int convert(ServerLevel level, BlockPos core, VentTier tier, Block output, int limit) {
         if (limit <= 0) return 0;
         var queue = new ArrayDeque<BlockPos>();
-        var visited = new HashSet<BlockPos>();
-        queue.add(core);
-        visited.add(core);
+        var visited = new LongOpenHashSet();
+        var cursor = new BlockPos.MutableBlockPos();
+        queue.add(core.immutable());
+        visited.add(core.asLong());
         int converted = 0;
         while (!queue.isEmpty() && visited.size() < tier.budget && converted < limit) {
             var current = queue.removeFirst();
-            for (var direction : Direction.values()) {
-                var pos = current.relative(direction);
-                if (pos.distManhattan(core) > tier.range || !level.hasChunkAt(pos) || !visited.add(pos)) continue;
-                if (level.getBlockEntity(pos) != null) continue;
-                var state = level.getBlockState(pos);
-                var fluid = state.getFluidState();
-                if (state.getBlock() instanceof LiquidBlock && fluid.isSource() && fluid.is(tier.input)) {
+            for (var direction : DIRECTIONS) {
+                cursor.setWithOffset(current, direction);
+                if (cursor.distManhattan(core) > tier.range || !level.hasChunkAt(cursor) || !visited.add(cursor.asLong())) continue;
+                var state = level.getBlockState(cursor);
+                if (state.hasBlockEntity() && level.getBlockEntity(cursor) != null) continue;
+                if (state.getBlock() instanceof LiquidBlock && state.getFluidState().isSource() && state.getFluidState().is(tier.input)) {
+                    var pos = cursor.immutable();
                     if (!level.setBlock(pos, output.defaultBlockState(), Block.UPDATE_ALL)) continue;
                     converted++;
                     queue.addLast(pos);
                     level.sendParticles(tier == VentTier.WATER ? ParticleTypes.SPLASH : ParticleTypes.LARGE_SMOKE,
                             pos.getX()+0.5, pos.getY()+0.6, pos.getZ()+0.5, 4, 0.25, 0.2, 0.25, 0.02);
                 } else if (state.is(output)) {
-                    queue.addLast(pos);
+                    queue.addLast(cursor.immutable());
                 }
                 if (visited.size() >= tier.budget || converted >= limit) break;
             }
